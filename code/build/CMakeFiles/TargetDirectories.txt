@@ -1,0 +1,3 @@
+/home/parth/cmu/sem_3/planning/16782_F25_HW1/code/build/CMakeFiles/run_test.dir
+/home/parth/cmu/sem_3/planning/16782_F25_HW1/code/build/CMakeFiles/edit_cache.dir
+/home/parth/cmu/sem_3/planning/16782_F25_HW1/code/build/CMakeFiles/rebuild_cache.dir

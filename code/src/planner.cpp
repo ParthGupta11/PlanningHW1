@@ -51,9 +51,20 @@ struct CompareF {
     }
 };
 
-float getHeuristic(int x, int y, int goalX, int goalY)
-{
-    return 2 * static_cast<float>(sqrt((x - goalX) * (x - goalX) + (y - goalY) * (y - goalY)));
+float getHeuristic(int x, int y, int goalX, int goalY){
+    return 10 * static_cast<float>(sqrt((x - goalX) * (x - goalX) + (y - goalY) * (y - goalY)));
+}
+
+float getGValue(float predG, int predX, int predY, int dX, int dY){
+    float cost = (dX == 0 && dY == 0) ? 0.5 : 1; // 0.5 for staying in place, 1 for moving
+    return predG + cost;
+}
+
+float getGValue(int* map, int x_size, int y_size, float predG, int predX, int predY, int dX, int dY){
+    int newx = predX + dX;
+    int newy = predY + dY;
+    float newCost = map[GETMAPINDEX(newx, newy, x_size, y_size)];
+    return predG + newCost;
 }
 
 
@@ -214,7 +225,8 @@ void planner(
             // Check if the new state is in the open list
             // Update its g value if the new g value is better
             if(openStatesGs.find(newStateTuple) != openStatesGs.end()) {
-                float newG = state->g + ((dX[dir]==0 && dY[dir]==0) ? 0.5 : 1.0);
+                float newG = getGValue(map, x_size, y_size, state->g, state->x, state->y, dX[dir], dY[dir]);
+                // float newG = getGValue(state->g, state->x, state->y, dX[dir], dY[dir]);
                 if(newG < openStatesGs[newStateTuple]) {
                     // std::cout << "Successor in open list with worse g value, updating g value..." << std::endl;
                     openStatesGs[newStateTuple] = newG;
@@ -233,7 +245,8 @@ void planner(
             newState->x = newx;
             newState->y = newy;
             newState->time = newtime;
-            newState->g = state->g + ((dX[dir]==0 && dY[dir]==0) ? 0.5f : 1.0f);
+            newState->g = getGValue(map, x_size, y_size, state->g, state->x, state->y, dX[dir], dY[dir]);
+            // newState->g = getGValue(state->g, state->x, state->y, dX[dir], dY[dir]);
             newState->h = getHeuristic(newx, newy, curGoalposeX, curGoalposeY);
             newState->f = newState->g + newState->h;
             newState->parent = state;
@@ -243,16 +256,6 @@ void planner(
             openStatesGs[newStateTuple] = newState->g;
             // std::cout << "Successor added to open list." << std::endl;
         }
-
-        // Print the states in the open list
-        // std::cout << "Open list states:" << std::endl;
-        // std::priority_queue<State*, std::vector<State*>, CompareF> tempOpen = open;
-        // while(!tempOpen.empty()) {
-        //     State* s = tempOpen.top();
-        //     tempOpen.pop();
-        //     std::cout << "(" << s->x << ", " << s->y << "), time: " << s->time << ", g: " << s->g << ", h: " << s->h << ", f: " << s->f << std::endl;
-        // }
-
     }
 
     // ------------------------------------------------------------------------------------------------------

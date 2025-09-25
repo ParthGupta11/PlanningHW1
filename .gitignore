@@ -1,0 +1,4 @@
+.vscode/
+./code/build/
+./code/output/
+./code/*.log

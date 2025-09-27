@@ -56,7 +56,7 @@ float getHeuristic(int x, int y, int goalX, int goalY){
 }
 
 float getGValue(float predG, int predX, int predY, int dX, int dY){
-    float cost = (dX == 0 && dY == 0) ? 0.5 : 1; // 0.5 for staying in place, 1 for moving
+    float cost = (dX == 0 && dY == 0) ? 1 : 1; // 0.5 for staying in place, 1 for moving
     return predG + cost;
 }
 
@@ -152,6 +152,9 @@ void planner(
     std::set<std::tuple<int, int, int>> closed;
 
     while(!open.empty()) {
+        // Print the size of the open list
+        std::cout << "Open list size: " << open.size() << "\r";
+
         // Get the state with the lowest f value
         State* state = open.top();
         open.pop();
@@ -201,7 +204,7 @@ void planner(
             // std::cout << "Trying successor: (" << newx << ", " << newy << "), time: " << newtime << std::endl;
 
             // Skip if new state is out of bounds
-            if (newx < 1 || newx > x_size || newy < 1 || newy > y_size){
+            if (newx < 1 || newx > x_size || newy < 1 || newy > y_size || newtime > target_steps){
                 // std::cout << "Out of bounds, skipping..." << std::endl;
                 continue;
             }
@@ -225,8 +228,8 @@ void planner(
             // Check if the new state is in the open list
             // Update its g value if the new g value is better
             if(openStatesGs.find(newStateTuple) != openStatesGs.end()) {
-                float newG = getGValue(map, x_size, y_size, state->g, state->x, state->y, dX[dir], dY[dir]);
-                // float newG = getGValue(state->g, state->x, state->y, dX[dir], dY[dir]);
+                // float newG = getGValue(map, x_size, y_size, state->g, state->x, state->y, dX[dir], dY[dir]);
+                float newG = getGValue(state->g, state->x, state->y, dX[dir], dY[dir]);
                 if(newG < openStatesGs[newStateTuple]) {
                     // std::cout << "Successor in open list with worse g value, updating g value..." << std::endl;
                     openStatesGs[newStateTuple] = newG;
@@ -245,8 +248,8 @@ void planner(
             newState->x = newx;
             newState->y = newy;
             newState->time = newtime;
-            newState->g = getGValue(map, x_size, y_size, state->g, state->x, state->y, dX[dir], dY[dir]);
-            // newState->g = getGValue(state->g, state->x, state->y, dX[dir], dY[dir]);
+            // newState->g = getGValue(map, x_size, y_size, state->g, state->x, state->y, dX[dir], dY[dir]);
+            newState->g = getGValue(state->g, state->x, state->y, dX[dir], dY[dir]);
             newState->h = getHeuristic(newx, newy, curGoalposeX, curGoalposeY);
             newState->f = newState->g + newState->h;
             newState->parent = state;
